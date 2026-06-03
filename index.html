@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Start Writing on Pratilipi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Design tokens pulled from Figma "New Author Education" */
+      --primary: #056974;
+      --on-primary: #ffffff;
+      --surface: #ffffff;
+      --on-surface: #212121;
+      --on-surface-variant: #616161;
+      --on-surface-variant-low: #a3a3a3;
+      --outline: #dbdbdb;
+      --radius-l: 16px;
+      --radius-m: 12px;
+      /* Card dimensions (active vs inactive) from Figma */
+      --card-active-w: 288px;
+      --card-active-h: 449px;
+      --card-inactive-w: 266px;
+      --card-inactive-h: 417px;
+      /* Slot keeps the active footprint; shrinks only on very narrow screens */
+      --slot-w: min(288px, calc(100vw - 56px));
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Soft backdrop so the "phone" reads as a device on desktop */
+    body {
+      background: #e9eaef;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    /* The screen — full bleed on phones, centered card on larger screens */
+    .screen {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      min-height: 100dvh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      /* iOS / Android safe areas (notches, home indicator) */
+      padding-top: max(env(safe-area-inset-top), 16px);
+      padding-bottom: max(env(safe-area-inset-bottom), 16px);
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 24px 0; align-items: center; }
+      .screen {
+        min-height: min(880px, calc(100dvh - 48px));
+        border-radius: 32px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      }
+    }
+
+    /* ---- Header ---- */
+    .header {
+      width: 286px;
+      height: 72px;
+      margin: 24px auto 0;
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 24px;
+      color: var(--on-surface);
+    }
+    .header p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--on-surface-variant);
+    }
+
+    /* ---- Carousel ---- */
+    .carousel-area {
+      margin-top: 32px;        /* 32px gap below the headline+subheading container */
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;               /* spacing between cards and the affordance dots */
+    }
+
+    .track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      /* center the active card, leaving a peek of the neighbours */
+      padding-inline: max(16px, calc((100% - var(--slot-w)) / 2));
+    }
+    .track::-webkit-scrollbar { display: none; }
+
+    /* Slot: constant footprint so scroll-snap & layout never jitter while the
+       inner card scales between its active and inactive sizes. */
+    .card {
+      position: relative;
+      flex: 0 0 var(--slot-w);
+      height: var(--card-active-h);
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+    }
+    .card:nth-child(1) { --card-end: #4656b7; }
+    .card:nth-child(2) { --card-end: #2b60a8; }
+    .card:nth-child(3) { --card-end: #cb5d76; }
+    .card:nth-child(4) { --card-end: #0f474d; }
+
+    /* Inner card: inactive size by default, animates up to active size. */
+    .card-inner {
+      position: relative;
+      width: var(--card-inactive-w);
+      height: var(--card-inactive-h);
+      border-radius: var(--radius-l);
+      border: 1.2px solid var(--outline);
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 10%, var(--card-end, #4656b7) 86%);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: width, height;
+    }
+    .card.is-active .card-inner {
+      width: var(--card-active-w);
+      height: var(--card-active-h);
+    }
+
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Respect reduced-motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .card-inner { transition: none; }
+    }
+
+    /* legibility scrim behind the text — extended back out to the card edges */
+    .card .explanation::before {
+      content: "";
+      position: absolute;
+      inset: -80px -16px -24px -16px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.28) 100%);
+      z-index: -1;
+    }
+
+    /* 16px from the left/right, 24px from the bottom — on every card */
+    .card .explanation {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      color: #ffffff;
+      z-index: 1;
+    }
+    .card .explanation h2 {
+      margin: 0 0 8px;
+      font-size: 14px;        /* inactive cards */
+      font-weight: 700;
+      line-height: 20px;
+      word-break: break-word;
+      transition: font-size 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  line-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card.is-active .explanation h2 {
+      font-size: 16px;        /* active card in view */
+      line-height: 24px;
+    }
+    .card .explanation p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 18px;
+    }
+
+    /* ---- Dots (affordance) ---- */
+    .dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-m);
+      background: var(--on-surface-variant-low);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .dot.active {
+      width: 20px;
+      background: var(--on-surface);
+    }
+
+    /* ---- CTA ---- */
+    /* 60px gap between the carousel container and the CTA (per design) */
+    .cta-wrap { margin-top: 60px; padding: 0 16px; }
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: var(--radius-m);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 20px;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.05s ease;
+    }
+    .cta:hover { filter: brightness(1.06); }
+    .cta:active { transform: scale(0.99); }
+  </style>
+</head>
+<body>
+  <main class="screen" role="main">
+    <header class="header">
+      <h1>Start Writing on Pratilipi</h1>
+      <p>Quick tips to help you start strong and reach more readers</p>
+    </header>
+
+    <section class="carousel-area" aria-label="Writing tips">
+      <div class="track" id="track">
+        <article class="card is-active">
+          <div class="card-inner">
+            <img src="assets/img/image1.jpg" alt="Writer flying on a book" />
+            <div class="explanation">
+              <h2>Don&rsquo;t wait for the perfect idea, write first, refine later</h2>
+              <p>Every great writer starts somewhere. You don&rsquo;t need to be perfect right away; just start writing, and you&rsquo;ll eventually get there.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-inner">
+            <img src="assets/img/image2.jpg" alt="Reader engaging with a story" />
+            <div class="explanation">
+              <h2>Give your readers at least 3 minutes of reading in each part</h2>
+              <p>Readers on Pratilipi engage most with parts that take around 3 minutes to read, equivalent to more than 600 words each.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-inner">
+            <img src="assets/img/image3.jpg" alt="Writer reaching a milestone flag" />
+            <div class="explanation">
+              <h2>Publish at least 3 parts in your story</h2>
+              <p>Stories with 3 or more parts get featured in recommendations and reach more readers on Pratilipi.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-inner">
+            <img src="assets/img/image4.jpg" alt="Supportive writing community" />
+            <div class="explanation">
+              <h2>You are not alone in your writing journey</h2>
+              <p>We have got your back, you can always explore our blogs, online workshops and events. Happy writing!</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="dots" id="dots" role="tablist" aria-label="Slide navigation">
+        <button class="dot active" aria-label="Go to slide 1"></button>
+        <button class="dot" aria-label="Go to slide 2"></button>
+        <button class="dot" aria-label="Go to slide 3"></button>
+        <button class="dot" aria-label="Go to slide 4"></button>
+      </div>
+    </section>
+
+    <div class="cta-wrap">
+      <button class="cta" id="cta">Start Writing</button>
+    </div>
+  </main>
+
+  <script>
+    const track = document.getElementById('track');
+    const cards = Array.from(track.children);
+    const dots = Array.from(document.getElementById('dots').children);
+
+    let active = 0;
+    function setActive(i) {
+      if (i === active) return;
+      active = i;
+      // Only one card is scaled to the "active" size at a time.
+      cards.forEach((c, idx) => c.classList.toggle('is-active', idx === i));
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
+    }
+
+    // Pick the card whose centre is nearest the viewport centre and make it
+    // the active (scaled) one. Runs live as the user swipes/scrolls.
+    function updateActiveFromScroll() {
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      cards.forEach((card, idx) => {
+        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+        const dist = Math.abs(cardCenter - center);
+        if (dist < bestDist) { bestDist = dist; best = idx; }
+      });
+      setActive(best);
+    }
+    track.addEventListener('scroll', updateActiveFromScroll, { passive: true });
+
+    // Tap a dot to jump to that slide.
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        cards[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    });
+
+    document.getElementById('cta').addEventListener('click', () => {
+      const btn = document.getElementById('cta');
+      const original = btn.textContent;
+      btn.textContent = 'Let’s go! ✍️';
+      setTimeout(() => { btn.textContent = original; }, 1200);
+    });
+  </script>
+</body>
+</html>
