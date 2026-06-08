@@ -2,360 +2,389 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <!-- viewport-fit=cover lets us respect iOS notch / safe areas -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Start Writing on Pratilipi</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>New Author Education — Quick Tips</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet" />
 
   <style>
+    /* ---- Design tokens (from Figma "New Author Education") ---- */
     :root {
-      /* Design tokens pulled from Figma "New Author Education" */
-      --primary: #056974;
-      --on-primary: #ffffff;
       --surface: #ffffff;
       --on-surface: #212121;
       --on-surface-variant: #616161;
       --on-surface-variant-low: #a3a3a3;
-      --outline: #dbdbdb;
+      --primary: #056974;
+      --primary-pressed: #04555e;
+      --on-primary: #ffffff;
+      --card-bg: #f4eee3;            /* cream backdrop behind illustration */
       --radius-l: 16px;
       --radius-m: 12px;
-      /* Card dimensions (active vs inactive) from Figma */
-      --card-active-w: 288px;
-      --card-active-h: 449px;
-      --card-inactive-w: 266px;
-      --card-inactive-h: 417px;
-      /* Slot keeps the active footprint; shrinks only on very narrow screens */
-      --slot-w: min(288px, calc(100vw - 56px));
+      /* Active card: fills the width (36px side margins) when there's vertical room,
+         and shrinks to fit shorter screens so the CTA is never cropped.
+         = 288x449 on a 360px-wide design; scales up/down responsively elsewhere. */
+      --card-w: min(360px, calc(100vw - 72px), calc((100dvh - 330px) * 288 / 449));
+      --card-h: calc(var(--card-w) * 449 / 288);
+      --inactive-scale: 0.9236;      /* 266/288 -> inactive card shrinks to 266x417 */
+      --gap: 16px;                   /* spacing between cards (Figma) */
+      --font: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 0; height: 100%;
+      font-family: var(--font);
+      background: #ffffff;
+      overflow: hidden;                  /* never scroll the page itself */
     }
 
-    /* Soft backdrop so the "phone" reads as a device on desktop */
-    body {
-      background: #e9eaef;
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
-    }
-
-    /* The screen — full bleed on phones, centered card on larger screens */
+    /* ---- Phone shell: fills the full device width edge-to-edge ---- */
     .screen {
       position: relative;
-      width: 100%;
-      max-width: 420px;
-      min-height: 100dvh;
-      background: var(--surface);
       display: flex;
       flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--surface);
       overflow: hidden;
-      /* iOS / Android safe areas (notches, home indicator) */
-      padding-top: max(env(safe-area-inset-top), 16px);
-      padding-bottom: max(env(safe-area-inset-bottom), 16px);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    @media (min-width: 480px) {
+      html, body { background: #e9e9ec; }   /* desktop: framed phone on a neutral backdrop */
+      body { display: flex; align-items: center; justify-content: center; }
+      .screen {
+        max-width: 420px;
+        height: min(820px, 96dvh);
+        border-radius: 28px;
+        box-shadow: 0 24px 60px rgba(0,0,0,.22);
+        border: 1px solid rgba(0,0,0,.06);
+      }
     }
 
-    @media (min-width: 600px) {
-      body { padding: 24px 0; align-items: center; }
-      .screen {
-        min-height: min(880px, calc(100dvh - 48px));
-        border-radius: 32px;
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
-      }
+    /* ---- Status bar ---- */
+    .statusbar {
+      flex: 0 0 auto;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      padding: 0 14px;
+      color: #1f1f1f;
+    }
+    .statusbar svg { display: block; }
+    .statusbar .time {
+      font-size: 14px;
+      line-height: 16px;
+      color: #606060;
+      opacity: .81;
+      margin-left: 1px;
+      font-variant-numeric: tabular-nums;
     }
 
     /* ---- Header ---- */
     .header {
-      width: 286px;
-      height: 72px;
-      margin: 24px auto 0;
+      flex: 0 0 auto;
+      margin: 0;                 /* drop the default <p> margin so the 40px gap is exact */
+      padding: 40px 37px 0;
       text-align: center;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 24px;
-      color: var(--on-surface);
-    }
-    .header p {
-      margin: 8px 0 0;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 20px;
       color: var(--on-surface-variant);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
     }
 
     /* ---- Carousel ---- */
-    .carousel-area {
-      margin-top: 32px;        /* 32px gap below the headline+subheading container */
-      min-height: 0;
+    .content {
+      flex: 0 0 auto;                /* natural height = cards + 20px gap + affordance */
       display: flex;
       flex-direction: column;
-      gap: 20px;               /* spacing between cards and the affordance dots */
+      gap: 20px;
+      margin: 40px 0 85px;           /* 40px below headline, 85px above the CTA button */
+      padding: 0;
+      min-height: 0;
     }
+
+    /* native horizontal swipe + snap (iOS & Android) */
+    .viewport {
+      width: 100%;
+      /* hug the card height so the affordance sits ~20px below the cards (not floating) */
+      flex: 0 1 auto;
+      height: var(--card-h);
+      max-height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .viewport::-webkit-scrollbar { display: none; }
 
     .track {
       display: flex;
-      gap: 16px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      /* center the active card, leaving a peek of the neighbours */
-      padding-inline: max(16px, calc((100% - var(--slot-w)) / 2));
+      gap: var(--gap);
+      height: 100%;
+      align-items: center;
     }
-    .track::-webkit-scrollbar { display: none; }
 
-    /* Slot: constant footprint so scroll-snap & layout never jitter while the
-       inner card scales between its active and inactive sizes. */
-    .card {
-      position: relative;
-      flex: 0 0 var(--slot-w);
-      height: var(--card-active-h);
-      max-height: 100%;
+    /* Leading/trailing rails give the first & last card room to centre.
+       (Real elements instead of track padding, because scroll containers
+       drop trailing padding from their scrollable width.) */
+    .rail { flex: 0 0 calc((100% - var(--card-w)) / 2); align-self: stretch; }
+
+    .slide {
+      flex: 0 0 var(--card-w);   /* each slot is exactly one card wide */
+      min-width: 0;              /* stop flex min-content from widening the slot past 288 */
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       scroll-snap-align: center;
+      scroll-snap-stop: always;
     }
-    .card:nth-child(1) { --card-end: #4656b7; }
-    .card:nth-child(2) { --card-end: #2b60a8; }
-    .card:nth-child(3) { --card-end: #cb5d76; }
-    .card:nth-child(4) { --card-end: #0f474d; }
 
-    /* Inner card: inactive size by default, animates up to active size. */
-    .card-inner {
+    .card {
       position: relative;
-      width: var(--card-inactive-w);
-      height: var(--card-inactive-h);
+      width: var(--card-w);      /* active: 288 x 449 (JS scales inactive to 266 x 417) */
+      height: var(--card-h);
+      flex: 0 0 auto;
+      background: var(--card-bg);
       border-radius: var(--radius-l);
-      border: 1.2px solid var(--outline);
       overflow: hidden;
-      background: linear-gradient(180deg, #ffffff 10%, var(--card-end, #4656b7) 86%);
-      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-                  height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      will-change: width, height;
+      box-shadow: 0 2px 10px rgba(0,0,0,.05);
+      transform-origin: center center;
+      will-change: transform;    /* GPU-accelerated, smooth scaling while swiping */
+      transform: scale(var(--inactive-scale));   /* default small; JS lifts the active one */
+      transition: transform .2s ease-out;         /* smooth settle on snap / dot-jump */
     }
-    .card.is-active .card-inner {
-      width: var(--card-active-w);
-      height: var(--card-active-h);
+    .card__img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center top;
+      pointer-events: none; user-select: none;
     }
-
-    .card img {
+    .card__caption {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    /* Respect reduced-motion preferences */
-    @media (prefers-reduced-motion: reduce) {
-      .card-inner { transition: none; }
-    }
-
-    /* legibility scrim behind the text — extended back out to the card edges */
-    .card .explanation::before {
-      content: "";
-      position: absolute;
-      inset: -80px -16px -24px -16px;
-      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.28) 100%);
-      z-index: -1;
-    }
-
-    /* 16px from the left/right, 24px from the bottom — on every card */
-    .card .explanation {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 24px;
-      color: #ffffff;
-      z-index: 1;
-    }
-    .card .explanation h2 {
-      margin: 0 0 8px;
-      font-size: 14px;        /* inactive cards */
-      font-weight: 700;
-      line-height: 20px;
-      word-break: break-word;
-      transition: font-size 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-                  line-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .card.is-active .explanation h2 {
-      font-size: 16px;        /* active card in view */
-      line-height: 24px;
-    }
-    .card .explanation p {
+      left: 16px; right: 16px; bottom: 40px;   /* 16px sides, 40px from card bottom (all cards) */
       margin: 0;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 18px;
+      color: var(--on-surface);
+      font-size: 14px; line-height: 20px; font-weight: 400;   /* inactive: 14px */
+      transition: font-size .2s ease, line-height .2s ease;
+    }
+    .slide.is-active .card__caption {        /* active card in view: 16px body/large */
+      font-size: 16px; line-height: 24px;
     }
 
-    /* ---- Dots (affordance) ---- */
+    /* ---- Affordance (carousel dots) ---- */
     .dots {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; flex: 0 0 auto;
     }
     .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: var(--radius-m);
+      width: 6px; height: 6px; padding: 0; border: none;
+      border-radius: 12px;
       background: var(--on-surface-variant-low);
-      border: none;
-      padding: 0;
       cursor: pointer;
-      transition: width 0.25s ease, background 0.25s ease;
+      transition: width .25s ease, background .25s ease;
     }
-    .dot.active {
-      width: 20px;
-      background: var(--on-surface);
-    }
+    .dot[aria-selected="true"] { width: 20px; background: var(--on-surface); }
 
-    /* ---- CTA ---- */
-    /* 60px gap between the carousel container and the CTA (per design) */
-    .cta-wrap { margin-top: 60px; padding: 0 16px; }
-    .cta {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 14px 24px;
-      border: none;
-      border-radius: var(--radius-m);
-      background: var(--primary);
-      color: var(--on-primary);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 20px;
-      cursor: pointer;
-      transition: filter 0.15s ease, transform 0.05s ease;
+    /* ---- Action area ---- */
+    /* exactly 85px above the button (on .content's margin-bottom); slack falls below */
+    .action { flex: 0 0 auto; padding: 0 16px 16px; }
+    .btn {
+      appearance: none; border: none; width: 100%;
+      padding: 14px 24px; border-radius: var(--radius-m);
+      background: var(--primary); color: var(--on-primary);
+      font-family: var(--font); font-size: 14px; line-height: 20px; font-weight: 700;
+      cursor: pointer; transition: background .15s ease, transform .08s ease;
     }
-    .cta:hover { filter: brightness(1.06); }
-    .cta:active { transform: scale(0.99); }
+    .btn:active { background: var(--primary-pressed); transform: scale(.985); }
+    .btn:focus-visible { outline: 3px solid rgba(5,105,116,.4); outline-offset: 2px; }
+
+    /* ---- Tiny toast for the CTA ---- */
+    .toast {
+      position: fixed; left: 50%;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--on-surface); color: #fff;
+      font-size: 14px; line-height: 20px;
+      padding: 10px 18px; border-radius: 999px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease; z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
-  <main class="screen" role="main">
-    <header class="header">
-      <h1>Start Writing on Pratilipi</h1>
-      <p>Quick tips to help you start strong and reach more readers</p>
-    </header>
+  <main class="screen" role="main" aria-label="New author onboarding">
+    <!-- Status bar (mirrors the Figma frame) -->
+    <div class="statusbar" aria-hidden="true">
+      <!-- wifi -->
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M9 13.2 17.4 3.4A12.9 12.9 0 0 0 9 .3 12.9 12.9 0 0 0 .6 3.4L9 13.2Z" fill="#1f1f1f"/></svg>
+      <!-- cellular -->
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
+        <rect x="0"  y="8"  width="3" height="4"  rx="1" fill="#1f1f1f"/>
+        <rect x="4.6" y="6"  width="3" height="6"  rx="1" fill="#1f1f1f"/>
+        <rect x="9.2" y="3"  width="3" height="9"  rx="1" fill="#1f1f1f"/>
+        <rect x="13.8" y="0" width="3" height="12" rx="1" fill="#1f1f1f"/>
+      </svg>
+      <!-- battery -->
+      <svg width="25" height="13" viewBox="0 0 25 13" fill="none">
+        <rect x="0.5" y="0.5" width="21" height="12" rx="3" stroke="#1f1f1f" opacity=".4"/>
+        <rect x="2"   y="2"   width="18" height="9"  rx="1.5" fill="#1f1f1f"/>
+        <rect x="23"  y="4"   width="2"  height="5"  rx="1" fill="#1f1f1f" opacity=".4"/>
+      </svg>
+      <span class="time">12:30</span>
+    </div>
 
-    <section class="carousel-area" aria-label="Writing tips">
-      <div class="track" id="track">
-        <article class="card is-active">
-          <div class="card-inner">
-            <img src="assets/img/image1.jpg" alt="Writer flying on a book" />
-            <div class="explanation">
-              <h2>Don&rsquo;t wait for the perfect idea, write first, refine later</h2>
-              <p>Every great writer starts somewhere. You don&rsquo;t need to be perfect right away; just start writing, and you&rsquo;ll eventually get there.</p>
-            </div>
-          </div>
-        </article>
+    <p class="header">Quick tips to help you start strong and reach more readers</p>
 
-        <article class="card">
-          <div class="card-inner">
-            <img src="assets/img/image2.jpg" alt="Reader engaging with a story" />
-            <div class="explanation">
-              <h2>Give your readers at least 3 minutes of reading in each part</h2>
-              <p>Readers on Pratilipi engage most with parts that take around 3 minutes to read, equivalent to more than 600 words each.</p>
-            </div>
+    <section class="content">
+      <div class="viewport" id="viewport" aria-roledescription="carousel" aria-label="Quick tips" tabindex="0">
+        <div class="track" id="track">
+          <div class="rail" aria-hidden="true"></div>
+          <div class="slide" aria-roledescription="slide" aria-label="Tip 1 of 4">
+            <figure class="card">
+              <img class="card__img" src="assets/illustration-1.png"
+                   alt="A writer at a laptop with a lightbulb, document and speech bubble around her" />
+              <figcaption class="card__caption">Don't wait for the perfect idea. Write first, refine later</figcaption>
+            </figure>
           </div>
-        </article>
-
-        <article class="card">
-          <div class="card-inner">
-            <img src="assets/img/image3.jpg" alt="Writer reaching a milestone flag" />
-            <div class="explanation">
-              <h2>Publish at least 3 parts in your story</h2>
-              <p>Stories with 3 or more parts get featured in recommendations and reach more readers on Pratilipi.</p>
-            </div>
+          <div class="slide" aria-roledescription="slide" aria-label="Tip 2 of 4">
+            <figure class="card">
+              <img class="card__img" src="assets/illustration-2.png"
+                   alt="A reader relaxing with an open book" />
+              <figcaption class="card__caption">Readers on Pratilipi enjoy stories that are at least 3 minutes long, around 600 or more words.</figcaption>
+            </figure>
           </div>
-        </article>
-
-        <article class="card">
-          <div class="card-inner">
-            <img src="assets/img/image4.jpg" alt="Supportive writing community" />
-            <div class="explanation">
-              <h2>You are not alone in your writing journey</h2>
-              <p>We have got your back, you can always explore our blogs, online workshops and events. Happy writing!</p>
-            </div>
+          <div class="slide" aria-roledescription="slide" aria-label="Tip 3 of 4">
+            <figure class="card">
+              <img class="card__img" src="assets/illustration-3.png"
+                   alt="A person planting a flag at the top of a hill" />
+              <figcaption class="card__caption">Publish 3 or more parts of your story to boost your visibility and reach more readers</figcaption>
+            </figure>
           </div>
-        </article>
+          <div class="slide" aria-roledescription="slide" aria-label="Tip 4 of 4">
+            <figure class="card">
+              <img class="card__img" src="assets/illustration-4.png"
+                   alt="A person reading surrounded by floating ideas" />
+              <figcaption class="card__caption">We are here to help, explore our blogs &amp; articles for writing tips. Happy Writing!</figcaption>
+            </figure>
+          </div>
+          <div class="rail" aria-hidden="true"></div>
+        </div>
       </div>
 
-      <div class="dots" id="dots" role="tablist" aria-label="Slide navigation">
-        <button class="dot active" aria-label="Go to slide 1"></button>
-        <button class="dot" aria-label="Go to slide 2"></button>
-        <button class="dot" aria-label="Go to slide 3"></button>
-        <button class="dot" aria-label="Go to slide 4"></button>
+      <div class="dots" id="dots" role="tablist" aria-label="Slide position">
+        <button class="dot" role="tab" aria-selected="true"  aria-label="Go to tip 1"></button>
+        <button class="dot" role="tab" aria-selected="false" aria-label="Go to tip 2"></button>
+        <button class="dot" role="tab" aria-selected="false" aria-label="Go to tip 3"></button>
+        <button class="dot" role="tab" aria-selected="false" aria-label="Go to tip 4"></button>
       </div>
     </section>
 
-    <div class="cta-wrap">
-      <button class="cta" id="cta">Start Writing</button>
+    <div class="action">
+      <button class="btn" id="startBtn" type="button">Start Writing</button>
     </div>
   </main>
 
+  <div class="toast" id="toast" role="status" aria-live="polite">Let's get writing! ✍️</div>
+
   <script>
-    const track = document.getElementById('track');
-    const cards = Array.from(track.children);
-    const dots = Array.from(document.getElementById('dots').children);
+    const viewport = document.getElementById('viewport');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const cards = slides.map(s => s.querySelector('.card'));
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const MIN_SCALE = parseFloat(getComputedStyle(document.documentElement)
+                        .getPropertyValue('--inactive-scale')) || 0.9236;
+    let current = -1;
 
-    let active = 0;
     function setActive(i) {
-      if (i === active) return;
-      active = i;
-      // Only one card is scaled to the "active" size at a time.
-      cards.forEach((c, idx) => c.classList.toggle('is-active', idx === i));
-      dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
+      if (i === current) return;
+      current = i;
+      dots.forEach((d, idx) => d.setAttribute('aria-selected', idx === i ? 'true' : 'false'));
+      slides.forEach((s, idx) => s.classList.toggle('is-active', idx === i));  // 16px on active, 14px elsewhere
     }
 
-    // Pick the card whose centre is nearest the viewport centre and make it
-    // the active (scaled) one. Runs live as the user swipes/scrolls.
-    function updateActiveFromScroll() {
-      const center = track.scrollLeft + track.clientWidth / 2;
-      let best = 0, bestDist = Infinity;
-      cards.forEach((card, idx) => {
-        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-        const dist = Math.abs(cardCenter - center);
-        if (dist < bestDist) { bestDist = dist; best = idx; }
+    /* Continuous, swipe-driven scaling:
+       a card is full size (1.0) when its centre is at the viewport centre and
+       shrinks toward MIN_SCALE as it moves one slot away. Neighbours scale
+       *toward* the active card (origin flips by side) so the peek stays tight. */
+    function render() {
+      const mid = viewport.scrollLeft + viewport.clientWidth / 2;
+      const slot = (slides[1].offsetLeft - slides[0].offsetLeft) || 1;   // centre-to-centre gap
+      let nearest = 0, nearestDist = Infinity;
+      slides.forEach((s, i) => {
+        const dist = (s.offsetLeft + s.offsetWidth / 2) - mid;            // signed distance from centre
+        const t = Math.min(Math.abs(dist) / slot, 1);                    // 0 centred .. 1 a slot away
+        const scale = 1 - (1 - MIN_SCALE) * t;
+        const card = cards[i];
+        card.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        card.style.transformOrigin = Math.abs(dist) < 1 ? 'center center'
+                                    : (dist < 0 ? 'right center' : 'left center');
+        const ad = Math.abs(dist);
+        if (ad < nearestDist) { nearestDist = ad; nearest = i; }
       });
-      setActive(best);
+      setActive(nearest);
     }
-    track.addEventListener('scroll', updateActiveFromScroll, { passive: true });
 
-    // Tap a dot to jump to that slide.
-    dots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => {
-        cards[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      });
+    // Drive the scale + dots from scroll position (rAF-throttled)
+    let ticking = false;
+    viewport.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { render(); ticking = false; });
+    }, { passive: true });
+
+    // Centre slide i (bounded — does NOT loop past the ends)
+    function goTo(i) {
+      const s = slides[i];
+      viewport.scrollTo({ left: s.offsetLeft - (viewport.clientWidth - s.offsetWidth) / 2, behavior: 'smooth' });
+    }
+
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(Math.min(current + 1, slides.length - 1)); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(Math.max(current - 1, 0)); }
     });
 
-    document.getElementById('cta').addEventListener('click', () => {
-      const btn = document.getElementById('cta');
-      const original = btn.textContent;
-      btn.textContent = 'Let’s go! ✍️';
-      setTimeout(() => { btn.textContent = original; }, 1200);
+    // Initial paint + keep the active card centred on resize
+    render();
+    requestAnimationFrame(render);
+    window.addEventListener('load', render);
+    let resizeT;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(() => { goTo(Math.max(current, 0)); render(); }, 100);
+    });
+
+    // Re-centre the active card if the viewport changes (rotation / resize)
+    window.addEventListener('resize', () => { requestAnimationFrame(() => { goTo(Math.max(current, 0)); render(); }); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { goTo(Math.max(current, 0)); render(); }, 200));
+
+    // CTA
+    const toast = document.getElementById('toast');
+    let hideTimer;
+    document.getElementById('startBtn').addEventListener('click', () => {
+      toast.classList.add('show');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => toast.classList.remove('show'), 1800);
     });
   </script>
 </body>

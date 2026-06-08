@@ -1,40 +1,34 @@
-# Start Writing on Pratilipi — Web Prototype
+# New Author Education — Web Prototype
 
-A responsive, swipeable onboarding carousel (the "Default State" screen from the
-**New Author Education** Figma file). Plain HTML/CSS/JS — no build step, no dependencies.
+A responsive, swipeable onboarding carousel built from the **New Author Education**
+Figma file ([node 194-33](https://www.figma.com/design/NWWQGA8kNCZAhOspU6sjeg/New-Author-Education?node-id=194-33)).
+Plain HTML/CSS/JS in a single file — no build step, no dependencies. Works in any
+mobile or desktop browser (Android + iOS).
+
+## Features
+
+- **4-card "Quick Tips" carousel** with native horizontal swipe + scroll-snap.
+- **Active-card scaling** — the centered card is full size (288×449); neighbours
+  scale down to 266×417 and peek on the side. Scaling tracks the swipe continuously.
+- **Live affordance dots** that follow the active card; tap a dot or use arrow keys.
+- **Active-aware typography** — the active card's title is 16px, inactive cards 14px.
+- **Full-width, responsive layout** — fills the device width edge-to-edge and scales
+  the card to fit shorter viewports so the CTA is never cropped.
+- Faithful to the Figma design tokens (colors, fonts, spacing) and mock status bar.
 
 ## Project structure
 
 ```
-author-education-prototype/
-├── index.html          ← all the code (HTML + CSS + JS in one file)
+.
+├── index.html              ← all the code (HTML + CSS + JS in one file)
 ├── assets/
-│   └── img/
-│       ├── image1.jpg   ← "flying on a book" illustration
-│       ├── image2.jpg   ← reader illustration
-│       ├── image3.jpg   ← milestone-flag illustration
-│       └── image4.jpg   ← community illustration
+│   ├── illustration-1.png  ← Tip 1 — "Don't wait for the perfect idea…"
+│   ├── illustration-2.png  ← Tip 2 — "Readers on Pratilipi enjoy stories…"
+│   ├── illustration-3.png  ← Tip 3 — "Publish 3 or more parts…"
+│   └── illustration-4.png  ← Tip 4 — "We are here to help…"
+├── .claude/launch.json     ← local dev-server config (optional)
 └── README.md
 ```
-
-## Editing
-
-Open `index.html` in any editor. Use Find (Ctrl/Cmd+F) to jump to a section:
-
-| To change…              | Search for                  |
-|-------------------------|-----------------------------|
-| Colors / fonts / radii  | `:root {`                   |
-| Card or button styles   | `.card {` / `.cta {`        |
-| Slide text              | the headline, e.g. `Don’t wait for the` |
-| Header title / subtitle | `Start Writing on Pratilipi`|
-| Button label            | `>Start Writing<`           |
-| Swipe / dots behavior   | `<script>`                  |
-
-To **swap an illustration**: replace the matching file in `assets/img/`
-(keep the same filename), or change the `src="assets/img/imageN.jpg"` in `index.html`.
-Recommended image size: ~640px wide, JPEG, < 100KB each.
-
-After any edit: **save the file and refresh the browser.** No rebuild needed.
 
 ## Running locally
 
@@ -47,27 +41,36 @@ python3 -m http.server 8000
 Then open `http://localhost:8000` in your browser.
 
 ### View on your phone (same Wi-Fi)
-Find your computer's IP, then on the phone open `http://<your-ip>:8000`
-(use the IP, NOT `localhost`). On macOS get the IP with:
+
+Find your computer's IP, then open `http://<your-ip>:8000` on the phone (use the IP,
+NOT `localhost`). On macOS, get the IP with:
 
 ```bash
 ipconfig getifaddr en0
 ```
 
-## Hosting it publicly (free, no build step)
+## Editing
 
-Any static host works. Easiest options:
+Open `index.html` in any editor. Use Find (Ctrl/Cmd+F) to jump to a section:
 
-- **Netlify Drop** — go to https://app.netlify.com/drop and drag this whole folder
-  in. Instant public URL. (Update by dragging again.)
-- **Cloudflare Pages / Vercel** — connect a Git repo or upload the folder; framework
-  preset = "None / static".
-- **GitHub Pages** — push this folder to a repo, then Settings → Pages → deploy from
-  the branch root. URL: `https://<user>.github.io/<repo>/`.
-- **Quick temporary public link** (for testing on cellular) — install
-  [ngrok](https://ngrok.com) or `cloudflared`, run the local server above, then
-  `ngrok http 8000`.
+| To change…                 | Search for          |
+|----------------------------|---------------------|
+| Colors / fonts / radii     | `:root {`           |
+| Card size & responsiveness | `--card-w`          |
+| Card / button styles       | `.card {` / `.btn {`|
+| Caption (title) styles     | `.card__caption`    |
+| Swipe / scaling / dots     | `<script>`          |
 
-Because everything is static, there's nothing to configure — the host just serves
-`index.html` and the images.
-```
+To **swap an illustration**, replace the matching `assets/illustration-N.png`
+(keep the same filename) or update the `src` in `index.html`.
+
+After any edit: **save and refresh the browser.** No rebuild needed.
+
+## Hosting it publicly (free, static)
+
+Any static host works — there's nothing to build:
+
+- **GitHub Pages** — Settings → Pages → deploy from the branch root.
+  URL: `https://<user>.github.io/<repo>/`.
+- **Netlify Drop** — drag this folder onto https://app.netlify.com/drop.
+- **Cloudflare Pages / Vercel** — framework preset = "None / static".
